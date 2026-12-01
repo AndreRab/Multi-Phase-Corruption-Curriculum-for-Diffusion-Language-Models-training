@@ -45,7 +45,11 @@ class TrainMultiExperimentConfig:
             self.model_save_path = f"{self.result_folder}/models"
         if self.training_output_save_path is None:
             self.training_output_save_path = f"{self.result_folder}/training_output"
-        self.corruption_methods = validate_corruption_methods(self.corruption_methods)
+        if self.corruption_methods == ["shuffled"]:
+            if self.iterations_intervals != [100]:
+                raise ValueError('The "shuffled" schedule requires iterations_intervals=[100].')
+        else:
+            self.corruption_methods = validate_corruption_methods(self.corruption_methods)
         if len(self.iterations_intervals) != len(self.corruption_methods):
             raise ValueError(
                 "iterations_intervals must contain one value per corruption method."
