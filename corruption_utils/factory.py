@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from corruption_utils.base_corruption_method import CorruptionMethod
 from corruption_utils.mask_token_corruption_method import MaskTokenCorruption
 from corruption_utils.random_token_corruption import RandomTokenCorruption
+from corruption_utils.shuffled_token_corruption import ShuffledTokenCorruption
 from corruption_utils.similar_token_corruption_method import SimilarTokenCorruption
 
 
@@ -87,11 +88,13 @@ def build_corruptions(
     minimum_probability: float,
     maximum_probability: float,
     similar_number_of_neighbors: int = 20,
+    seed: int | None = None,
 ) -> list[CorruptionMethod]:
-    """Build methods in the exact order used by ``iterations_intervals``."""
+    """Build training methods in the order used by iterations_intervals."""
 
-    names = validate_corruption_methods(method_names)
-    return [
+    shuffled = list(method_names) == ["shuffled"]
+    names = CORRUPTION_METHOD_ORDER if shuffled else validate_corruption_methods(method_names)
+    methods = [
         build_corruption(
             name,
             model=model,
@@ -103,3 +106,11 @@ def build_corruptions(
         )
         for name in names
     ]
+    if shuffled:
+        return [
+            ShuffledTokenCorruption(
+                corruption_methods_epoch_dict=dict(zip(methods, (30, 30, 40), strict=True)),
+                seed=seed if seed is not None else 0,
+            )
+        ]
+    return methods

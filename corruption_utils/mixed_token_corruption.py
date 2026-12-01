@@ -16,6 +16,7 @@ class MixedTokenCorruption(CorruptionMethod):
 
     def set_epoch(self, epoch: int) -> None:
         self.current_epoch = epoch
+        self.current_method().set_epoch(epoch)
 
     def current_method(self) -> CorruptionMethod:
         total_iterations_sum = 0
@@ -28,7 +29,7 @@ class MixedTokenCorruption(CorruptionMethod):
 
     def method_names(self) -> list[str]:
         """Return method names in the same order as the training intervals."""
-        return [str(method) for method in self.corruption_methods]
+        return [name for method in self.corruption_methods for name in method.method_names()]
 
     def __str__(self) -> str:
         return str(self.current_method())

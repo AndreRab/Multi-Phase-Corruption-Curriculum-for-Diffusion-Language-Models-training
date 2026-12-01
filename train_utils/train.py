@@ -19,6 +19,7 @@ class TrainingOutput:
     test_step_loss: list[list[float]] = field(default_factory=list)
     train_step_acc: list[list[float]] = field(default_factory=list)
     test_step_acc: list[list[float]] = field(default_factory=list)
+    corruption_epoch_schedule: list[str] = field(default_factory=list)
 
 
 def _unwrap_model(model: torch.nn.Module) -> torch.nn.Module:
@@ -134,6 +135,7 @@ def train(
     train_step_acc = []
     test_step_acc = []
 
+    corruption_epoch_schedule = []
     for epoch in range(num_epochs):
         train_sampler = getattr(train_loader, "sampler", None)
         if hasattr(train_sampler, "set_epoch"):
@@ -141,6 +143,7 @@ def train(
 
         corruption_method: CorruptionMethod = getattr(train_loader.collate_fn, "corruption_method", None)
         corruption_method.set_epoch(epoch)
+        corruption_epoch_schedule.append(str(corruption_method))
 
         model.train()
         total_loss_train = 0.0
@@ -253,4 +256,5 @@ def train(
         test_step_loss=test_step_loss,
         train_step_acc=train_step_acc,
         test_step_acc=test_step_acc,
+        corruption_epoch_schedule=corruption_epoch_schedule,
     )

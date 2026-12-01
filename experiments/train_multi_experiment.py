@@ -87,6 +87,7 @@ def run_experiment(config: TrainMultiExperimentConfig) -> None:
         minimum_probability=config.corruption_minimum_probability,
         maximum_probability=config.corruption_maximum_probability,
         similar_number_of_neighbors=config.similar_number_of_neighbors,
+        seed=config.seed,
     )
 
     corruption_method = MixedTokenCorruption(

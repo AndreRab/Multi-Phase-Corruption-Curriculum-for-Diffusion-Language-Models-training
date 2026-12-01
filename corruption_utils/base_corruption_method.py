@@ -19,4 +19,6 @@ class CorruptionMethod(ABC):
     
     def set_epoch(self, epoch: int) -> None:
         pass
-    
+
+    def method_names(self) -> list[str]:
+        return [str(self)]
