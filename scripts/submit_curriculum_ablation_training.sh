@@ -1,13 +1,19 @@
 #!/bin/bash
-# Usage: bash scripts/submit_curriculum_ablation_training.sh
+# Usage: bash scripts/submit_curriculum_ablation_training.sh [one|four]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 project_dir="$PWD"
 
+case "${1:-four}" in
+    one) training_dir=one_step; suffix="" ;;
+    four) training_dir=four_steps; suffix="_4_steps" ;;
+    *) echo "Usage: bash scripts/submit_curriculum_ablation_training.sh [one|four]" >&2; exit 2 ;;
+esac
+
 configs=()
 for seed in 42 123 2026; do
-    for model in mix_40r_30m_30s_4_steps shuffled_100_4_steps; do
-        config="$project_dir/experiments_config/train/new/seed_$seed/four_steps/$model.json"
+    for model in mix_40r_30m_30s shuffled_100; do
+        config="$project_dir/experiments_config/train/new/seed_$seed/$training_dir/${model}${suffix}.json"
         if [[ ! -f "$config" ]]; then
             echo "Training config not found: $config" >&2
             exit 1
